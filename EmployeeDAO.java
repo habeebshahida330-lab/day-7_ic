@@ -1,128 +1,146 @@
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 
 public class EmployeeDAO {
 
-    // 1. Insert employee
-    public void insertEmployee(Employee emp) {
+    private Connection con;
 
-        String query = "INSERT INTO employees "
-                + "(employeeId, employeeName, designation, salary, department) "
-                + "VALUES (?, ?, ?, ?, ?)";
+    public EmployeeDAO() throws SQLException {
 
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(query)) {
+        String url = "jdbc:mysql://localhost:3306/workforce_db";
+        String user = "root";
+        String password = "admin@123";
 
-            ps.setInt(1, emp.getEmployeeId());
-            ps.setString(2, emp.getEmployeeName());
-            ps.setString(3, emp.getDesignation());
-            ps.setDouble(4, emp.getSalary());
-            ps.setString(5, emp.getDepartment());
-
-            int rows = ps.executeUpdate();
-
-            if (rows > 0) {
-                System.out.println("Employee inserted successfully!");
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Insert error: " + e.getMessage());
-        }
+        con = DriverManager.getConnection(url, user, password);
     }
 
-    // 2. Search employee by ID
-    public Employee searchEmployee(int employeeId) {
+    // INSERT department
+    public void insertDepartment(Department d) throws SQLException {
 
-        String query = "SELECT * FROM employees WHERE employeeId = ?";
+        String query =
+            "INSERT INTO departments VALUES (?, ?)";
 
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(query)) {
+        PreparedStatement ps = con.prepareStatement(query);
 
-            ps.setInt(1, employeeId);
+        ps.setInt(1, d.getDepartmentId());
+        ps.setString(2, d.getDepartmentName());
 
-            try (ResultSet rs = ps.executeQuery()) {
+        ps.executeUpdate();
 
-                if (rs.next()) {
+        System.out.println("Department inserted!");
 
-                    Employee emp = new Employee(
-                            rs.getInt("employeeId"),
-                            rs.getString("employeeName"),
-                            rs.getString("designation"),
-                            rs.getDouble("salary"),
-                            rs.getString("department")
-                    );
-
-                    return emp;
-                }
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Search error: " + e.getMessage());
-        }
-
-        return null;
+        ps.close();
     }
 
-    // 3. Update salary using new salary
-    public void updateSalary(int employeeId, double newSalary) {
+    // INSERT employee
+    public void insertEmployee(Employee e) throws SQLException {
 
-        String query = "UPDATE employees SET salary = ? "
-                + "WHERE employeeId = ?";
+        String query =
+            "INSERT INTO employees " +
+            "(employeeId, employeeName, salary, departmentId, employeeType) " +
+            "VALUES (?, ?, ?, ?, ?)";
 
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(query)) {
+        PreparedStatement ps = con.prepareStatement(query);
 
-            ps.setDouble(1, newSalary);
-            ps.setInt(2, employeeId);
+        ps.setInt(1, e.getEmployeeId());
+        ps.setString(2, e.getEmployeeName());
+        ps.setDouble(3, e.getSalary());
+        ps.setInt(4, e.getDepartment().getDepartmentId());
+        ps.setString(5, e.getEmployeeType());
 
-            int rows = ps.executeUpdate();
+        ps.executeUpdate();
 
-            if (rows > 0) {
-                System.out.println("Salary updated successfully!");
-            } else {
-                System.out.println("Employee ID not found.");
-            }
+        System.out.println("Employee inserted!");
 
-        } catch (SQLException e) {
-            System.out.println("Update error: " + e.getMessage());
-        }
+        ps.close();
     }
 
-    // 4. Overloaded method: Update salary by percentage
-    public void updateSalary(int employeeId,
-                             double percentage,
-                             boolean isPercentage) {
+    // SELECT employees department-wise using JOIN
+    public void displayEmployeesDepartmentWise()
+            throws SQLException {
 
-        Employee emp = searchEmployee(employeeId);
+        String query =
+            "SELECT e.employeeId, e.employeeName, e.salary, " +
+            "e.employeeType, d.departmentName " +
+            "FROM employees e " +
+            "JOIN departments d " +
+            "ON e.departmentId = d.departmentId " +
+            "ORDER BY d.departmentName";
 
-        if (emp == null) {
-            System.out.println("Employee ID not found.");
-            return;
+        Statement st = con.createStatement();
+        ResultSet rs = st.executeQuery(query);
+
+        System.out.println("\n===== EMPLOYEES DEPARTMENT-WISE =====");
+
+        while (rs.next()) {
+
+            System.out.println(
+                "Employee ID: " + rs.getInt("employeeId"));
+
+            System.out.println(
+                "Employee Name: " + rs.getString("employeeName"));
+
+            System.out.println(
+                "Salary: " + rs.getDouble("salary"));
+
+            System.out.println(
+                "Type: " + rs.getString("employeeType"));
+
+            System.out.println(
+                "Department: " + rs.getString("departmentName"));
+
+            System.out.println("-------------------------");
         }
 
-        double oldSalary = emp.getSalary();
-
-        double newSalary = oldSalary
-                + (oldSalary * percentage / 100);
-
-        updateSalary(employeeId, newSalary);
+        rs.close();
+        st.close();
     }
 
-    // 5. Display employee details
-    public void displayEmployee(Employee emp) {
+    // SEARCH employee by ID
+    public void searchEmployee(int employeeId)
+            throws SQLException {
 
-        if (emp == null) {
-            System.out.println("Employee not found.");
-            return;
+        String query =
+            "SELECT e.employeeId, e.employeeName, e.salary, " +
+            "e.employeeType, d.departmentName " +
+            "FROM employees e " +
+            "JOIN departments d " +
+            "ON e.departmentId = d.departmentId " +
+            "WHERE e.employeeId = ?";
+
+        PreparedStatement ps = con.prepareStatement(query);
+
+        ps.setInt(1, employeeId);
+
+        ResultSet rs = ps.executeQuery();
+
+        if (rs.next()) {
+
+            System.out.println("\n===== EMPLOYEE FOUND =====");
+
+            System.out.println(
+                "ID: " + rs.getInt("employeeId"));
+
+            System.out.println(
+                "Name: " + rs.getString("employeeName"));
+
+            System.out.println(
+                "Salary: " + rs.getDouble("salary"));
+
+            System.out.println(
+                "Type: " + rs.getString("employeeType"));
+
+            System.out.println(
+                "Department: " + rs.getString("departmentName"));
+
+        } else {
+            System.out.println("Employee ID not found!");
         }
 
-        System.out.println("\n--- Employee Details ---");
-        System.out.println("Employee ID: " + emp.getEmployeeId());
-        System.out.println("Name: " + emp.getEmployeeName());
-        System.out.println("Designation: " + emp.getDesignation());
-        System.out.println("Salary: " + emp.getSalary());
-        System.out.println("Department: " + emp.getDepartment());
+        rs.close();
+        ps.close();
+    }
+
+    public void closeConnection() throws SQLException {
+        con.close();
     }
 }

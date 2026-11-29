@@ -1,66 +1,54 @@
-public class Employee {
+public abstract class Employee {
 
     private int employeeId;
     private String employeeName;
-    private String designation;
     private double salary;
-    private String department;
+    private Department department;
 
-    // Default constructor
-    public Employee() {
-    }
-
-    // Parameterized constructor
     public Employee(int employeeId, String employeeName,
-                    String designation, double salary,
-                    String department) {
+                    double salary, Department department) {
 
         this.employeeId = employeeId;
         this.employeeName = employeeName;
-        this.designation = designation;
         this.salary = salary;
         this.department = department;
     }
 
-    // Getters
     public int getEmployeeId() {
         return employeeId;
+    }
+
+    public void setEmployeeId(int employeeId) {
+        this.employeeId = employeeId;
     }
 
     public String getEmployeeName() {
         return employeeName;
     }
 
-    public String getDesignation() {
-        return designation;
+    public void setEmployeeName(String employeeName) {
+        this.employeeName = employeeName;
     }
 
     public double getSalary() {
         return salary;
     }
 
-    public String getDepartment() {
-        return department;
-    }
-
-    // Setters
-    public void setEmployeeId(int employeeId) {
-        this.employeeId = employeeId;
-    }
-
-    public void setEmployeeName(String employeeName) {
-        this.employeeName = employeeName;
-    }
-
-    public void setDesignation(String designation) {
-        this.designation = designation;
-    }
-
     public void setSalary(double salary) {
         this.salary = salary;
     }
 
-    public void setDepartment(String department) {
+    public Department getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(Department department) {
         this.department = department;
+    }
+
+    public abstract double calculateBonus();
+
+    public String getEmployeeType() {
+        return getClass().getSimpleName();
     }
 }
