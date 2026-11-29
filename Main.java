@@ -5,16 +5,17 @@ public class Main {
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
-        EmployeeDAO dao = new EmployeeDAO();
+        BankAccountDAO dao = new BankAccountDAO();
 
         while (true) {
 
-            System.out.println("\n===== EMPLOYEE SALARY MANAGEMENT =====");
-            System.out.println("1. Add Employee");
-            System.out.println("2. Search Employee");
-            System.out.println("3. Update Salary");
-            System.out.println("4. Increment Salary by Percentage");
-            System.out.println("5. Exit");
+            System.out.println("\n===== BANKING SYSTEM =====");
+            System.out.println("1. Create Savings Account");
+            System.out.println("2. Create Current Account");
+            System.out.println("3. Search Account");
+            System.out.println("4. Deposit");
+            System.out.println("5. Withdraw");
+            System.out.println("6. Exit");
 
             System.out.print("Enter choice: ");
             int choice = sc.nextInt();
@@ -22,70 +23,66 @@ public class Main {
             switch (choice) {
 
                 case 1:
-                    System.out.print("Enter Employee ID: ");
+                case 2:
+
+                    System.out.print("Enter Account ID: ");
                     int id = sc.nextInt();
                     sc.nextLine();
 
-                    System.out.print("Enter Employee Name: ");
+                    System.out.print("Enter Customer Name: ");
                     String name = sc.nextLine();
 
-                    System.out.print("Enter Designation: ");
-                    String designation = sc.nextLine();
+                    System.out.print("Enter Initial Balance: ");
+                    double balance = sc.nextDouble();
 
-                    System.out.print("Enter Salary: ");
-                    double salary = sc.nextDouble();
-                    sc.nextLine();
+                    BankAccount account;
 
-                    System.out.print("Enter Department: ");
-                    String department = sc.nextLine();
+                    if (choice == 1) {
+                        account = new SavingsAccount(
+                                id, name, balance);
+                    } else {
+                        account = new CurrentAccount(
+                                id, name, balance);
+                    }
 
-                    Employee emp = new Employee(
-                            id, name, designation,
-                            salary, department);
-
-                    dao.insertEmployee(emp);
-                    break;
-
-                case 2:
-                    System.out.print("Enter Employee ID: ");
-                    int searchId = sc.nextInt();
-
-                    Employee found = dao.searchEmployee(searchId);
-
-                    dao.displayEmployee(found);
+                    dao.insertAccount(account);
                     break;
 
                 case 3:
-                    System.out.print("Enter Employee ID: ");
-                    int updateId = sc.nextInt();
 
-                    System.out.print("Enter New Salary: ");
-                    double newSalary = sc.nextDouble();
+                    System.out.print("Enter Account ID: ");
+                    int searchId = sc.nextInt();
 
-                    dao.updateSalary(updateId, newSalary);
+                    BankAccount found =
+                            dao.searchAccount(searchId);
 
-                    Employee updated = dao.searchEmployee(updateId);
-                    dao.displayEmployee(updated);
+                    dao.displayAccount(found);
                     break;
 
                 case 4:
-                    System.out.print("Enter Employee ID: ");
-                    int incrementId = sc.nextInt();
 
-                    System.out.print("Enter Increment Percentage: ");
-                    double percentage = sc.nextDouble();
+                    System.out.print("Enter Account ID: ");
+                    int depositId = sc.nextInt();
 
-                    dao.updateSalary(
-                            incrementId, percentage, true);
+                    System.out.print("Enter Deposit Amount: ");
+                    double depositAmount = sc.nextDouble();
 
-                    Employee incremented =
-                            dao.searchEmployee(incrementId);
-
-                    dao.displayEmployee(incremented);
+                    dao.deposit(depositId, depositAmount);
                     break;
 
                 case 5:
-                    System.out.println("Program ended.");
+
+                    System.out.print("Enter Account ID: ");
+                    int withdrawId = sc.nextInt();
+
+                    System.out.print("Enter Withdrawal Amount: ");
+                    double withdrawAmount = sc.nextDouble();
+
+                    dao.withdraw(withdrawId, withdrawAmount);
+                    break;
+
+                case 6:
+                    System.out.println("Thank you!");
                     sc.close();
                     return;
 
