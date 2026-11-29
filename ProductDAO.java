@@ -1,18 +1,22 @@
-
 import java.sql.*;
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.HashMap;
 
 public class ProductDAO {
 
     private Connection con;
 
-    private HashSet<String> categories = new HashSet<>();
+    private ArrayList<Product> productList =
+            new ArrayList<>();
+
+    private HashMap<Integer, Double> priceMap =
+            new HashMap<>();
 
     public ProductDAO() throws Exception {
         Class.forName("com.mysql.cj.jdbc.Driver");
 
         con = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/product_hashset_db",
+                "jdbc:mysql://localhost:3306/product_price_db",
                 "root",
                 "admin@123"
         );
@@ -20,101 +24,122 @@ public class ProductDAO {
         System.out.println("Database connected successfully!");
     }
 
-    // 1. Retrieve all product records and collect categories
+    // 1. Retrieve all products and store in collections
     public void loadProducts() throws SQLException {
 
-        categories.clear();
+        productList.clear();
+        priceMap.clear();
 
         String sql = "SELECT * FROM products";
 
         Statement st = con.createStatement();
         ResultSet rs = st.executeQuery(sql);
 
-        System.out.println("\nAll Product Records");
-
         while (rs.next()) {
 
             int id = rs.getInt("product_id");
             String name = rs.getString("product_name");
-            String category = rs.getString("category");
             double price = rs.getDouble("price");
+            int stock = rs.getInt("stock_quantity");
 
-            Product product = new Product(
-                    id, name, category, price
-            );
+            Product product =
+                    new Product(id, name, price, stock);
 
-            product.displayDetails();
+            // Store complete product in ArrayList
+            productList.add(product);
 
-            // HashSet automatically avoids duplicates
-            categories.add(category);
+            // Store product ID and price in HashMap
+            priceMap.put(id, price);
         }
 
         rs.close();
         st.close();
     }
 
-    // 2. Display all unique categories
-    public void displayCategories() {
+    // 2. Display all products using ArrayList
+    public void displayAllProducts() {
 
-        System.out.println("\nUnique Product Categories");
+        System.out.println("\nAll Products");
 
-        for (String category : categories) {
-            System.out.println(category);
+        for (Product product : productList) {
+            product.displayDetails();
         }
     }
 
-    // 3. Search category using contains()
-    public void searchCategory(String category) {
+    // 3. Search product price using HashMap
+    public void searchProductPrice(int productId) {
 
-        if (categories.contains(category)) {
+        Double price = priceMap.get(productId);
+
+        if (price != null) {
             System.out.println(
-                    category + " category exists."
+                    "Product ID: " + productId +
+                    ", Price: Rs. " + price
             );
         } else {
-            System.out.println(
-                    category + " category does not exist."
-            );
+            System.out.println("Product not found.");
         }
     }
 
-    // 4. Add a new category
-    public void addCategory(String category) {
+    // 4. Display products costing more than Rs. 5000
+    public void displayProductsAbove5000() {
 
-        boolean added = categories.add(category);
+        System.out.println("\nProducts Above Rs. 5000");
 
-        if (added) {
-            System.out.println(
-                    category + " category added."
-            );
+        for (Product product : productList) {
+
+            if (product.getPrice() > 5000) {
+                product.displayDetails();
+            }
+        }
+    }
+
+    // 5. Update price in MySQL and both collections
+    public void updateProductPrice(int productId,
+                                   double newPrice)
+                                   throws SQLException {
+
+        String sql =
+                "UPDATE products SET price = ? WHERE product_id = ?";
+
+        PreparedStatement ps = con.prepareStatement(sql);
+
+        ps.setDouble(1, newPrice);
+        ps.setInt(2, productId);
+
+        int rows = ps.executeUpdate();
+
+        if (rows > 0) {
+
+            // Update matching Product object in ArrayList
+            for (Product product : productList) {
+
+                if (product.getProductId() == productId) {
+                    product.setPrice(newPrice);
+                    break;
+                }
+            }
+
+            // Update price in HashMap
+            priceMap.put(productId, newPrice);
+
+            System.out.println("Product price updated successfully.");
+
         } else {
-            System.out.println(
-                    category + " category already exists."
-            );
+            System.out.println("Product not found in database.");
         }
+
+        ps.close();
     }
 
-    // 5. Remove a category using remove()
-    public void removeCategory(String category) {
+    // 6. Display final product list
+    public void displayFinalProducts() {
 
-        boolean removed = categories.remove(category);
+        System.out.println("\nFinal Product List");
 
-        if (removed) {
-            System.out.println(
-                    category + " category removed."
-            );
-        } else {
-            System.out.println(
-                    category + " category not found."
-            );
+        for (Product product : productList) {
+            product.displayDetails();
         }
-    }
-
-    // 6. Display total unique categories using size()
-    public void displayCategoryCount() {
-
-        System.out.println(
-                "\nTotal unique categories: " + categories.size()
-        );
     }
 
     public void closeConnection() throws SQLException {

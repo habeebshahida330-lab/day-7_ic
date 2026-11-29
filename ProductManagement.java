@@ -1,4 +1,3 @@
-
 public class ProductManagement {
 
     public static void main(String[] args) {
@@ -8,30 +7,24 @@ public class ProductManagement {
         try {
             dao = new ProductDAO();
 
-            // Retrieve products and collect categories
+            // Retrieve products from MySQL
             dao.loadProducts();
 
-            // Display unique categories
-            dao.displayCategories();
+            // Display all products using ArrayList
+            dao.displayAllProducts();
 
-            // Search category
-            dao.searchCategory("Electronics");
-            dao.searchCategory("Toys");
+            // Search price using HashMap
+            dao.searchProductPrice(102);
+            dao.searchProductPrice(110);
 
-            // Add new category
-            dao.addCategory("Toys");
+            // Display products costing more than Rs. 5000
+            dao.displayProductsAbove5000();
 
-            // Try adding duplicate category
-            dao.addCategory("Electronics");
+            // Update product price in database and collections
+            dao.updateProductPrice(102, 30000);
 
-            // Remove category
-            dao.removeCategory("Books");
-
-            // Display categories after changes
-            dao.displayCategories();
-
-            // Display total unique categories
-            dao.displayCategoryCount();
+            // Display final product list
+            dao.displayFinalProducts();
 
         } catch (Exception e) {
             e.printStackTrace();
