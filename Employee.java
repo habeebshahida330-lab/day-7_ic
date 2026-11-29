@@ -1,4 +1,3 @@
-
 public class Employee {
     private int employeeId;
     private String employeeName;
@@ -6,7 +5,7 @@ public class Employee {
     private double salary;
 
     public Employee(int employeeId, String employeeName,
-                    String department, double salary) {
+                   String department, double salary) {
         this.employeeId = employeeId;
         this.employeeName = employeeName;
         this.department = department;
@@ -37,7 +36,7 @@ public class Employee {
         System.out.println("Employee ID: " + employeeId);
         System.out.println("Name: " + employeeName);
         System.out.println("Department: " + department);
-        System.out.println("Salary: " + salary);
-        System.out.println("---------------------------");
+        System.out.println("Salary: Rs. " + salary);
+        System.out.println("-------------------------");
     }
 }

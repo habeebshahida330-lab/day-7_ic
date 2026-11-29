@@ -8,37 +8,34 @@ public class EmployeeManagement {
         try {
             dao = new EmployeeDAO();
 
-            // Retrieve records from database
+            // Retrieve employee records
             dao.loadEmployees();
 
-            // Display using entrySet()
-            dao.displayAllEmployees();
+            // Display salaries in ascending employee ID order
+            dao.displayAllSalaries();
 
-            // Search using get()
-            dao.searchEmployee(103);
+            // Search employee salary
+            dao.searchSalary(103);
+            dao.searchSalary(110);
 
-            // Check ID using containsKey()
-            dao.checkEmployee(102);
-            dao.checkEmployee(110);
+            // Highest and lowest salary
+            dao.displayHighestSalary();
+            dao.displayLowestSalary();
 
-            // Insert employee
-            Employee emp = new Employee(
-                    106, "Meena", "IT", 42000
-            );
+            // Average salary
+            dao.displayAverageSalary();
 
-            dao.insertEmployee(emp);
+            // Employees earning above Rs. 50000
+            dao.displayAbove50000();
 
-            // Update salary in database and HashMap
-            dao.updateSalary(101, 55000);
+            // Update salary in database and TreeMap
+            dao.updateSalary(102, 65000);
 
-            // Display employees from IT department
-            dao.displayByDepartment("IT");
+            // Display final records
+            dao.displayFinalRecords();
 
-            // Remove employee from HashMap
-            dao.removeEmployee(105);
-
-            // Display final HashMap
-            dao.displayAllEmployees();
+            // Display updated average salary
+            dao.displayAverageSalary();
 
         } catch (Exception e) {
             e.printStackTrace();
