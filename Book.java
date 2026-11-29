@@ -1,16 +1,16 @@
 public class Book {
-
     private int bookId;
     private String bookName;
     private String author;
+    private String category;
     private int availableCopies;
 
-    public Book(int bookId, String bookName,
-                String author, int availableCopies) {
-
+    public Book(int bookId, String bookName, String author,
+                String category, int availableCopies) {
         this.bookId = bookId;
         this.bookName = bookName;
         this.author = author;
+        this.category = category;
         this.availableCopies = availableCopies;
     }
 
@@ -26,11 +26,22 @@ public class Book {
         return author;
     }
 
+    public String getCategory() {
+        return category;
+    }
+
     public int getAvailableCopies() {
         return availableCopies;
     }
 
     public void setAvailableCopies(int availableCopies) {
         this.availableCopies = availableCopies;
+    }
+
+    public void displayBook() {
+        System.out.println(
+            bookId + " | " + bookName + " | " + author
+            + " | " + category + " | " + availableCopies
+        );
     }
 }
