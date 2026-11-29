@@ -1,214 +1,125 @@
+
 import java.sql.*;
-import java.util.ArrayList;
+import java.util.LinkedHashSet;
 
 public class StudentDAO {
 
     private Connection con;
 
-    private ArrayList<Student> studentList =
-            new ArrayList<Student>();
+    private LinkedHashSet<String> studentNames =
+            new LinkedHashSet<>();
 
-    public StudentDAO() throws SQLException {
+    public StudentDAO() throws Exception {
+        Class.forName("com.mysql.cj.jdbc.Driver");
 
-        String url =
-            "jdbc:mysql://localhost:3306/campuslist_db";
+        con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/student_linkedhashset_db",
+                "root",
+                "admin@123"
+        );
 
-        String user = "root";
-        String password = "your_password";
-
-        con = DriverManager.getConnection(url, user, password);
+        System.out.println("Database connected successfully!");
     }
 
-    // INSERT student into MySQL and ArrayList
-    public void insertStudent(Student s) throws SQLException {
+    // 1. Retrieve student names from MySQL
+    public void loadStudentNames() throws SQLException {
 
-        String query =
-            "INSERT INTO students VALUES (?, ?, ?, ?, ?)";
+        studentNames.clear();
 
-        PreparedStatement ps = con.prepareStatement(query);
-
-        ps.setInt(1, s.getStudentId());
-        ps.setString(2, s.getStudentName());
-        ps.setString(3, s.getDepartment());
-        ps.setInt(4, s.getAge());
-        ps.setDouble(5, s.getMarks());
-
-        int rows = ps.executeUpdate();
-
-        if (rows > 0) {
-            studentList.add(s);
-            System.out.println("Student inserted successfully!");
-        }
-
-        ps.close();
-    }
-
-    // SELECT all students from MySQL into ArrayList
-    public void loadStudents() throws SQLException {
-
-        studentList.clear();
-
-        String query = "SELECT * FROM students";
+        String sql = "SELECT student_name FROM students";
 
         Statement st = con.createStatement();
-        ResultSet rs = st.executeQuery(query);
+        ResultSet rs = st.executeQuery(sql);
 
         while (rs.next()) {
+            String name = rs.getString("student_name");
 
-            Student s = new Student(
-                rs.getInt("student_id"),
-                rs.getString("student_name"),
-                rs.getString("department"),
-                rs.getInt("age"),
-                rs.getDouble("marks")
-            );
-
-            studentList.add(s);
+            // Duplicate names are automatically ignored
+            studentNames.add(name);
         }
 
         rs.close();
         st.close();
-
-        System.out.println("Students loaded into ArrayList!");
     }
 
-    // Display all students using enhanced for loop
-    public void displayAllStudents() {
+    // 2. Display all unique names in insertion order
+    public void displayStudentNames() {
 
-        System.out.println("\n===== ALL STUDENTS =====");
+        System.out.println("\nUnique Student Names");
 
-        for (Student s : studentList) {
-            s.displayDetails();
-            System.out.println("--------------------");
+        for (String name : studentNames) {
+            System.out.println(name);
         }
     }
 
-    // Search student using ID from ArrayList
-    public void searchStudent(int studentId) {
+    // 3. Search student name using contains()
+    public void searchStudent(String name) {
 
-        boolean found = false;
-
-        for (Student s : studentList) {
-
-            if (s.getStudentId() == studentId) {
-
-                System.out.println("\n===== STUDENT FOUND =====");
-
-                s.displayDetails();
-
-                found = true;
-                break;
-            }
-        }
-
-        if (!found) {
-            System.out.println("Student ID not found!");
+        if (studentNames.contains(name)) {
+            System.out.println(name + " exists.");
+        } else {
+            System.out.println(name + " does not exist.");
         }
     }
 
-    // Display students by department
-    public void displayByDepartment(String department) {
+    // 4. Add a new student name
+    public void addStudentName(String name) {
+
+        boolean added = studentNames.add(name);
+
+        if (added) {
+            System.out.println(name + " added successfully.");
+        } else {
+            System.out.println(name + " already exists.");
+        }
+    }
+
+    // 5. Remove a student name
+    public void removeStudentName(String name) {
+
+        boolean removed = studentNames.remove(name);
+
+        if (removed) {
+            System.out.println(name + " removed successfully.");
+        } else {
+            System.out.println(name + " not found.");
+        }
+    }
+
+    // 6. Display total unique names
+    public void displayUniqueCount() {
 
         System.out.println(
-            "\n===== DEPARTMENT: " + department + " =====");
-
-        boolean found = false;
-
-        for (Student s : studentList) {
-
-            if (s.getDepartment().equalsIgnoreCase(department)) {
-
-                s.displayDetails();
-                System.out.println("--------------------");
-
-                found = true;
-            }
-        }
-
-        if (!found) {
-            System.out.println("No students in this department!");
-        }
+                "\nTotal unique student names: "
+                + studentNames.size()
+        );
     }
 
-    // UPDATE marks in MySQL and ArrayList
-    public void updateMarks(int studentId, double marks)
+    // 7. Insert a student record into MySQL
+    public void insertStudent(Student student)
             throws SQLException {
 
-        String query =
-            "UPDATE students SET marks = ? WHERE student_id = ?";
+        String sql = "INSERT INTO students VALUES (?, ?, ?)";
 
-        PreparedStatement ps = con.prepareStatement(query);
+        PreparedStatement ps = con.prepareStatement(sql);
 
-        ps.setDouble(1, marks);
-        ps.setInt(2, studentId);
+        ps.setInt(1, student.getStudentId());
+        ps.setString(2, student.getStudentName());
+        ps.setString(3, student.getDepartment());
 
-        int rows = ps.executeUpdate();
+        ps.executeUpdate();
 
-        if (rows > 0) {
+        // Add name to LinkedHashSet
+        studentNames.add(student.getStudentName());
 
-            for (Student s : studentList) {
-
-                if (s.getStudentId() == studentId) {
-
-                    s.setMarks(marks);
-
-                    System.out.println(
-                        "Marks updated in database and ArrayList!");
-
-                    break;
-                }
-            }
-
-        } else {
-            System.out.println("Student ID not found in database!");
-        }
+        System.out.println("Student inserted successfully.");
 
         ps.close();
-    }
-
-    // DELETE from MySQL, then remove from ArrayList
-    public void deleteStudent(int studentId)
-            throws SQLException {
-
-        String query =
-            "DELETE FROM students WHERE student_id = ?";
-
-        PreparedStatement ps = con.prepareStatement(query);
-
-        ps.setInt(1, studentId);
-
-        int rows = ps.executeUpdate();
-
-        if (rows > 0) {
-
-            for (Student s : studentList) {
-
-                if (s.getStudentId() == studentId) {
-
-                    studentList.remove(s);
-
-                    System.out.println(
-                        "Student deleted from database and ArrayList!");
-
-                    break;
-                }
-            }
-
-        } else {
-            System.out.println("Student ID not found!");
-        }
-
-        ps.close();
-    }
-
-    // Display total students using size()
-    public void displayTotalStudents() {
-
-        System.out.println(
-            "\nTotal Students: " + studentList.size());
     }
 
     public void closeConnection() throws SQLException {
-        con.close();
+        if (con != null) {
+            con.close();
+        }
     }
 }

@@ -1,49 +1,55 @@
-import java.sql.SQLException;
 
 public class StudentManagement {
 
     public static void main(String[] args) {
 
+        StudentDAO dao = null;
+
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
+            dao = new StudentDAO();
 
-            StudentDAO dao = new StudentDAO();
+            // Retrieve student names from database
+            dao.loadStudentNames();
 
-            // 1. Retrieve students from MySQL
-            dao.loadStudents();
+            // Display unique names
+            dao.displayStudentNames();
 
-            // 2. Display all students
-            dao.displayAllStudents();
+            // Search using contains()
+            dao.searchStudent("Ravi");
+            dao.searchStudent("Meena");
 
-            // 3. Search student by ID
-            dao.searchStudent(101);
+            // Add a new name
+            dao.addStudentName("Meena");
 
-            // 4. Display students belonging to CSE
-            dao.displayByDepartment("CSE");
+            // Try adding duplicate name
+            dao.addStudentName("Ravi");
 
-            // 5. Insert a new student
-            Student s5 = new Student(
-                105, "Kiran", "CSE", 21, 82.5
+            // Remove a name
+            dao.removeStudentName("Kiran");
+
+            // Insert a new student into MySQL
+            Student student = new Student(
+                    107, "Nisha", "CSE"
             );
 
-            dao.insertStudent(s5);
+            dao.insertStudent(student);
 
-            // 6. Update student marks
-            dao.updateMarks(101, 95.0);
+            // Display names after changes
+            dao.displayStudentNames();
 
-            // 7. Delete student
-            dao.deleteStudent(104);
+            // Display total unique names
+            dao.displayUniqueCount();
 
-            // 8. Display updated ArrayList
-            dao.displayAllStudents();
-
-            // 9. Display total number of students
-            dao.displayTotalStudents();
-
-            dao.closeConnection();
-
-        } catch (ClassNotFoundException | SQLException e) {
+        } catch (Exception e) {
             e.printStackTrace();
+        } finally {
+            try {
+                if (dao != null) {
+                    dao.closeConnection();
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
     }
 }
