@@ -5,20 +5,18 @@ public class Main {
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
-        LibraryDAO dao = new LibraryDAO();
+        PatientDAO dao = new PatientDAO();
 
         while (true) {
 
-            System.out.println("\n===== LIBRARY MANAGEMENT SYSTEM =====");
-            System.out.println("1. Add Book");
-            System.out.println("2. Display All Books");
-            System.out.println("3. Search Book");
-            System.out.println("4. Register Student Member");
-            System.out.println("5. Register Faculty Member");
-            System.out.println("6. Issue Book");
-            System.out.println("7. Return Book");
-            System.out.println("8. Display Available Books");
-            System.out.println("9. Exit");
+            System.out.println("\n===== HOSPITAL PATIENT MANAGEMENT =====");
+            System.out.println("1. Register Patient");
+            System.out.println("2. Display All Patients");
+            System.out.println("3. Search Patient");
+            System.out.println("4. Update Doctor Assignment");
+            System.out.println("5. Delete Patient");
+            System.out.println("6. Display Doctor Details");
+            System.out.println("7. Exit");
 
             System.out.print("Enter choice: ");
             int choice = sc.nextInt();
@@ -27,94 +25,92 @@ public class Main {
             switch (choice) {
 
                 case 1:
-                    System.out.print("Enter Book ID: ");
+                    System.out.print("Enter Patient ID: ");
                     int id = sc.nextInt();
                     sc.nextLine();
 
-                    System.out.print("Enter Book Name: ");
+                    System.out.print("Enter Patient Name: ");
                     String name = sc.nextLine();
 
-                    System.out.print("Enter Author: ");
-                    String author = sc.nextLine();
+                    System.out.print("Enter Age: ");
+                    int age = sc.nextInt();
+                    sc.nextLine();
 
-                    System.out.print("Enter Available Copies: ");
-                    int copies = sc.nextInt();
+                    System.out.print("Enter Disease: ");
+                    String disease = sc.nextLine();
 
-                    Book book = new Book(
-                            id, name, author, copies);
+                    System.out.print("Enter Doctor Name: ");
+                    String doctorName = sc.nextLine();
 
-                    dao.addBook(book);
+                    System.out.print("Enter Consultation Fee: ");
+                    double fee = sc.nextDouble();
+
+                    Patient patient = new Patient(
+                            id, name, age, disease,
+                            doctorName, fee);
+
+                    dao.registerPatient(patient);
                     break;
 
                 case 2:
-                    dao.displayBooks();
+                    dao.displayAllPatients();
                     break;
 
                 case 3:
-                    System.out.print("Enter Book ID: ");
+                    System.out.print("Enter Patient ID: ");
                     int searchId = sc.nextInt();
 
-                    Book found = dao.searchBook(searchId);
+                    Patient found = dao.searchPatient(searchId);
 
                     if (found != null) {
-                        System.out.println("\nBook Found:");
-                        System.out.println("ID: " + found.getBookId());
-                        System.out.println("Name: " + found.getBookName());
-                        System.out.println("Author: " + found.getAuthor());
-                        System.out.println("Copies: "
-                                + found.getAvailableCopies());
+                        found.displayDetails();
                     } else {
-                        System.out.println("Book not found.");
+                        System.out.println("Patient not found.");
                     }
                     break;
 
                 case 4:
-                    System.out.print("Enter Member ID: ");
-                    int studentId = sc.nextInt();
+                    System.out.print("Enter Patient ID: ");
+                    int updateId = sc.nextInt();
                     sc.nextLine();
 
-                    System.out.print("Enter Student Name: ");
-                    String studentName = sc.nextLine();
+                    System.out.print("Enter New Doctor Name: ");
+                    String newDoctor = sc.nextLine();
 
-                    LibraryMember student =
-                            new StudentMember(studentId, studentName);
+                    dao.updateDoctor(updateId, newDoctor);
 
-                    dao.registerMember(student);
+                    Patient updated = dao.searchPatient(updateId);
+
+                    if (updated != null) {
+                        updated.displayDetails();
+                    }
                     break;
 
                 case 5:
-                    System.out.print("Enter Member ID: ");
-                    int facultyId = sc.nextInt();
-                    sc.nextLine();
+                    System.out.print("Enter Patient ID: ");
+                    int deleteId = sc.nextInt();
 
-                    System.out.print("Enter Faculty Name: ");
-                    String facultyName = sc.nextLine();
-
-                    LibraryMember faculty =
-                            new FacultyMember(facultyId, facultyName);
-
-                    dao.registerMember(faculty);
+                    dao.deletePatient(deleteId);
                     break;
 
                 case 6:
-                    System.out.print("Enter Book ID to Issue: ");
-                    int issueId = sc.nextInt();
+                    System.out.print("Enter Doctor Name: ");
+                    String docName = sc.nextLine();
 
-                    dao.issueBook(issueId);
+                    System.out.print("Enter Doctor Age: ");
+                    int docAge = sc.nextInt();
+                    sc.nextLine();
+
+                    System.out.print("Enter Specialization: ");
+                    String specialization = sc.nextLine();
+
+                    Doctor doctor = new Doctor(
+                            docName, docAge, specialization);
+
+                    doctor.displayDetails();
                     break;
 
                 case 7:
-                    System.out.print("Enter Book ID to Return: ");
-                    int returnId = sc.nextInt();
-
-                    dao.returnBook(returnId);
-                    break;
-
-                case 8:
-                    dao.displayAvailableBooks();
-                    break;
-
-                case 9:
                     System.out.println("Program ended.");
                     sc.close();
                     return;
