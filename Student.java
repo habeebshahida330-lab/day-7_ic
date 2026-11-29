@@ -2,60 +2,65 @@ public class Student {
 
     private int studentId;
     private String studentName;
-    private int age;
     private String department;
-    private String email;
+    private int age;
+    private double marks;
 
-    // Parameterized constructor
-    public Student(int studentId, String studentName, int age,
-                   String department, String email) {
+    public Student(int studentId, String studentName,
+                   String department, int age, double marks) {
 
         this.studentId = studentId;
         this.studentName = studentName;
-        this.age = age;
         this.department = department;
-        this.email = email;
+        this.age = age;
+        this.marks = marks;
     }
 
-    // Getters
     public int getStudentId() {
         return studentId;
+    }
+
+    public void setStudentId(int studentId) {
+        this.studentId = studentId;
     }
 
     public String getStudentName() {
         return studentName;
     }
 
-    public int getAge() {
-        return age;
+    public void setStudentName(String studentName) {
+        this.studentName = studentName;
     }
 
     public String getDepartment() {
         return department;
     }
 
-    public String getEmail() {
-        return email;
+    public void setDepartment(String department) {
+        this.department = department;
     }
 
-    // Setters
-    public void setStudentId(int studentId) {
-        this.studentId = studentId;
-    }
-
-    public void setStudentName(String studentName) {
-        this.studentName = studentName;
+    public int getAge() {
+        return age;
     }
 
     public void setAge(int age) {
         this.age = age;
     }
 
-    public void setDepartment(String department) {
-        this.department = department;
+    public double getMarks() {
+        return marks;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
+    public void setMarks(double marks) {
+        this.marks = marks;
+    }
+
+    public void displayDetails() {
+        System.out.println("Student ID: " + studentId);
+        System.out.println("Student Name: " + studentName);
+        System.out.println("Department: " + department);
+        System.out.println("Age: " + age);
+        System.out.println("Marks: " + marks);
     }
 }
