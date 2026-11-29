@@ -5,7 +5,7 @@ import java.sql.SQLException;
 public class DBConnection {
 
     private static final String URL =
-            "jdbc:mysql://localhost:3306/college";
+            "jdbc:mysql://localhost:3306/company";
 
     private static final String USER = "root";
 
