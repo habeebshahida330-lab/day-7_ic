@@ -5,84 +5,108 @@ public class Main {
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
-        BankAccountDAO dao = new BankAccountDAO();
+
+        ProductOperations dao = new ProductDAO();
 
         while (true) {
 
-            System.out.println("\n===== BANKING SYSTEM =====");
-            System.out.println("1. Create Savings Account");
-            System.out.println("2. Create Current Account");
-            System.out.println("3. Search Account");
-            System.out.println("4. Deposit");
-            System.out.println("5. Withdraw");
-            System.out.println("6. Exit");
+            System.out.println("\n===== PRODUCT INVENTORY SYSTEM =====");
+            System.out.println("1. Add Product");
+            System.out.println("2. View All Products");
+            System.out.println("3. Search Product");
+            System.out.println("4. Update Product");
+            System.out.println("5. Delete Product");
+            System.out.println("6. View Low Stock Products");
+            System.out.println("7. Exit");
 
             System.out.print("Enter choice: ");
             int choice = sc.nextInt();
+            sc.nextLine();
 
             switch (choice) {
 
                 case 1:
-                case 2:
-
-                    System.out.print("Enter Account ID: ");
+                    System.out.print("Enter Product ID: ");
                     int id = sc.nextInt();
                     sc.nextLine();
 
-                    System.out.print("Enter Customer Name: ");
+                    System.out.print("Enter Product Name: ");
                     String name = sc.nextLine();
 
-                    System.out.print("Enter Initial Balance: ");
-                    double balance = sc.nextDouble();
+                    System.out.print("Enter Category: ");
+                    String category = sc.nextLine();
 
-                    BankAccount account;
+                    System.out.print("Enter Price: ");
+                    double price = sc.nextDouble();
 
-                    if (choice == 1) {
-                        account = new SavingsAccount(
-                                id, name, balance);
-                    } else {
-                        account = new CurrentAccount(
-                                id, name, balance);
-                    }
+                    System.out.print("Enter Stock Quantity: ");
+                    int quantity = sc.nextInt();
 
-                    dao.insertAccount(account);
+                    Product product = new Product(
+                            id, name, category, price, quantity);
+
+                    dao.addProduct(product);
+                    break;
+
+                case 2:
+                    dao.viewProducts();
                     break;
 
                 case 3:
-
-                    System.out.print("Enter Account ID: ");
+                    System.out.print("Enter Product ID: ");
                     int searchId = sc.nextInt();
 
-                    BankAccount found =
-                            dao.searchAccount(searchId);
+                    Product found = dao.searchProduct(searchId);
 
-                    dao.displayAccount(found);
+                    if (found != null) {
+                        System.out.println("\nProduct Found:");
+                        System.out.println("ID: " + found.getProductId());
+                        System.out.println("Name: " + found.getProductName());
+                        System.out.println("Category: " + found.getCategory());
+                        System.out.println("Price: " + found.getPrice());
+                        System.out.println("Stock: " + found.getStockQuantity());
+                    } else {
+                        System.out.println("Product not found.");
+                    }
                     break;
 
                 case 4:
+                    System.out.print("Enter Product ID: ");
+                    int updateId = sc.nextInt();
+                    sc.nextLine();
 
-                    System.out.print("Enter Account ID: ");
-                    int depositId = sc.nextInt();
+                    System.out.print("Enter New Product Name: ");
+                    String newName = sc.nextLine();
 
-                    System.out.print("Enter Deposit Amount: ");
-                    double depositAmount = sc.nextDouble();
+                    System.out.print("Enter New Category: ");
+                    String newCategory = sc.nextLine();
 
-                    dao.deposit(depositId, depositAmount);
+                    System.out.print("Enter New Price: ");
+                    double newPrice = sc.nextDouble();
+
+                    System.out.print("Enter New Stock Quantity: ");
+                    int newQuantity = sc.nextInt();
+
+                    Product updatedProduct = new Product(
+                            updateId, newName, newCategory,
+                            newPrice, newQuantity);
+
+                    dao.updateProduct(updatedProduct);
                     break;
 
                 case 5:
+                    System.out.print("Enter Product ID: ");
+                    int deleteId = sc.nextInt();
 
-                    System.out.print("Enter Account ID: ");
-                    int withdrawId = sc.nextInt();
-
-                    System.out.print("Enter Withdrawal Amount: ");
-                    double withdrawAmount = sc.nextDouble();
-
-                    dao.withdraw(withdrawId, withdrawAmount);
+                    dao.deleteProduct(deleteId);
                     break;
 
                 case 6:
-                    System.out.println("Thank you!");
+                    dao.viewLowStockProducts();
+                    break;
+
+                case 7:
+                    System.out.println("Program ended.");
                     sc.close();
                     return;
 
