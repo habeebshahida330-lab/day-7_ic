@@ -1,146 +1,180 @@
+
 import java.sql.*;
+import java.util.HashMap;
+import java.util.Map;
 
 public class EmployeeDAO {
 
     private Connection con;
 
-    public EmployeeDAO() throws SQLException {
+    private HashMap<Integer, Employee> employeeMap =
+            new HashMap<>();
 
-        String url = "jdbc:mysql://localhost:3306/workforce_db";
-        String user = "root";
-        String password = "admin@123";
+    public EmployeeDAO() throws Exception {
+        Class.forName("com.mysql.cj.jdbc.Driver");
 
-        con = DriverManager.getConnection(url, user, password);
+        con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/employee_hashmap_db",
+                "root",
+                "admin@123"
+        );
+
+        System.out.println("Database connected successfully!");
     }
 
-    // INSERT department
-    public void insertDepartment(Department d) throws SQLException {
+    // 1. Retrieve all employees and store in HashMap
+    public void loadEmployees() throws SQLException {
+        employeeMap.clear();
 
-        String query =
-            "INSERT INTO departments VALUES (?, ?)";
-
-        PreparedStatement ps = con.prepareStatement(query);
-
-        ps.setInt(1, d.getDepartmentId());
-        ps.setString(2, d.getDepartmentName());
-
-        ps.executeUpdate();
-
-        System.out.println("Department inserted!");
-
-        ps.close();
-    }
-
-    // INSERT employee
-    public void insertEmployee(Employee e) throws SQLException {
-
-        String query =
-            "INSERT INTO employees " +
-            "(employeeId, employeeName, salary, departmentId, employeeType) " +
-            "VALUES (?, ?, ?, ?, ?)";
-
-        PreparedStatement ps = con.prepareStatement(query);
-
-        ps.setInt(1, e.getEmployeeId());
-        ps.setString(2, e.getEmployeeName());
-        ps.setDouble(3, e.getSalary());
-        ps.setInt(4, e.getDepartment().getDepartmentId());
-        ps.setString(5, e.getEmployeeType());
-
-        ps.executeUpdate();
-
-        System.out.println("Employee inserted!");
-
-        ps.close();
-    }
-
-    // SELECT employees department-wise using JOIN
-    public void displayEmployeesDepartmentWise()
-            throws SQLException {
-
-        String query =
-            "SELECT e.employeeId, e.employeeName, e.salary, " +
-            "e.employeeType, d.departmentName " +
-            "FROM employees e " +
-            "JOIN departments d " +
-            "ON e.departmentId = d.departmentId " +
-            "ORDER BY d.departmentName";
-
+        String sql = "SELECT * FROM employees";
         Statement st = con.createStatement();
-        ResultSet rs = st.executeQuery(query);
-
-        System.out.println("\n===== EMPLOYEES DEPARTMENT-WISE =====");
+        ResultSet rs = st.executeQuery(sql);
 
         while (rs.next()) {
+            int id = rs.getInt("employee_id");
+            String name = rs.getString("employee_name");
+            String department = rs.getString("department");
+            double salary = rs.getDouble("salary");
 
-            System.out.println(
-                "Employee ID: " + rs.getInt("employeeId"));
+            Employee emp = new Employee(
+                    id, name, department, salary
+            );
 
-            System.out.println(
-                "Employee Name: " + rs.getString("employeeName"));
-
-            System.out.println(
-                "Salary: " + rs.getDouble("salary"));
-
-            System.out.println(
-                "Type: " + rs.getString("employeeType"));
-
-            System.out.println(
-                "Department: " + rs.getString("departmentName"));
-
-            System.out.println("-------------------------");
+            employeeMap.put(id, emp);
         }
 
         rs.close();
         st.close();
     }
 
-    // SEARCH employee by ID
-    public void searchEmployee(int employeeId)
-            throws SQLException {
+    // 2. Display all employees using entrySet()
+    public void displayAllEmployees() {
+        System.out.println("\nAll Employee Details");
 
-        String query =
-            "SELECT e.employeeId, e.employeeName, e.salary, " +
-            "e.employeeType, d.departmentName " +
-            "FROM employees e " +
-            "JOIN departments d " +
-            "ON e.departmentId = d.departmentId " +
-            "WHERE e.employeeId = ?";
+        for (Map.Entry<Integer, Employee> entry
+                : employeeMap.entrySet()) {
 
-        PreparedStatement ps = con.prepareStatement(query);
-
-        ps.setInt(1, employeeId);
-
-        ResultSet rs = ps.executeQuery();
-
-        if (rs.next()) {
-
-            System.out.println("\n===== EMPLOYEE FOUND =====");
-
-            System.out.println(
-                "ID: " + rs.getInt("employeeId"));
-
-            System.out.println(
-                "Name: " + rs.getString("employeeName"));
-
-            System.out.println(
-                "Salary: " + rs.getDouble("salary"));
-
-            System.out.println(
-                "Type: " + rs.getString("employeeType"));
-
-            System.out.println(
-                "Department: " + rs.getString("departmentName"));
-
-        } else {
-            System.out.println("Employee ID not found!");
+            System.out.println("Key: " + entry.getKey());
+            entry.getValue().displayDetails();
         }
+    }
 
-        rs.close();
+    // 3. Search employee using get()
+    public void searchEmployee(int employeeId) {
+        Employee emp = employeeMap.get(employeeId);
+
+        if (emp != null) {
+            System.out.println("\nEmployee Found:");
+            emp.displayDetails();
+        } else {
+            System.out.println("Employee not found.");
+        }
+    }
+
+    // 4. Check employee ID using containsKey()
+    public void checkEmployee(int employeeId) {
+        if (employeeMap.containsKey(employeeId)) {
+            System.out.println(
+                    "Employee ID " + employeeId + " exists."
+            );
+        } else {
+            System.out.println(
+                    "Employee ID " + employeeId + " does not exist."
+            );
+        }
+    }
+
+    // 5. Insert employee into database and HashMap
+    public void insertEmployee(Employee emp) throws SQLException {
+        String sql = "INSERT INTO employees VALUES (?, ?, ?, ?)";
+
+        PreparedStatement ps = con.prepareStatement(sql);
+
+        ps.setInt(1, emp.getEmployeeId());
+        ps.setString(2, emp.getEmployeeName());
+        ps.setString(3, emp.getDepartment());
+        ps.setDouble(4, emp.getSalary());
+
+        ps.executeUpdate();
+
+        employeeMap.put(emp.getEmployeeId(), emp);
+
+        System.out.println("Employee inserted successfully.");
+
         ps.close();
     }
 
+    // 6. Update salary in database and HashMap
+    public void updateSalary(int employeeId,
+                             double newSalary) throws SQLException {
+
+        Employee emp = employeeMap.get(employeeId);
+
+        if (emp == null) {
+            System.out.println("Employee not found.");
+            return;
+        }
+
+        String sql =
+                "UPDATE employees SET salary = ? WHERE employee_id = ?";
+
+        PreparedStatement ps = con.prepareStatement(sql);
+
+        ps.setDouble(1, newSalary);
+        ps.setInt(2, employeeId);
+
+        int rows = ps.executeUpdate();
+
+        if (rows > 0) {
+            emp.setSalary(newSalary);
+            employeeMap.put(employeeId, emp);
+
+            System.out.println("Salary updated successfully.");
+        } else {
+            System.out.println("Salary update failed.");
+        }
+
+        ps.close();
+    }
+
+    // 7. Remove employee using HashMap remove()
+    public void removeEmployee(int employeeId) {
+        Employee removed = employeeMap.remove(employeeId);
+
+        if (removed != null) {
+            System.out.println("Employee removed from HashMap.");
+        } else {
+            System.out.println("Employee ID not found.");
+        }
+    }
+
+    // 8. Display employees by department
+    public void displayByDepartment(String department) {
+        System.out.println(
+                "\nEmployees in " + department + " department:"
+        );
+
+        boolean found = false;
+
+        for (Map.Entry<Integer, Employee> entry
+                : employeeMap.entrySet()) {
+
+            Employee emp = entry.getValue();
+
+            if (emp.getDepartment().equalsIgnoreCase(department)) {
+                emp.displayDetails();
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No employees in this department.");
+        }
+    }
+
     public void closeConnection() throws SQLException {
-        con.close();
+        if (con != null) {
+            con.close();
+        }
     }
 }

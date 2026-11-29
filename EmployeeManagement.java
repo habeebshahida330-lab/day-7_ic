@@ -1,71 +1,55 @@
-import java.sql.SQLException;
 
 public class EmployeeManagement {
 
     public static void main(String[] args) {
 
+        EmployeeDAO dao = null;
+
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
+            dao = new EmployeeDAO();
 
-            EmployeeDAO dao = new EmployeeDAO();
+            // Retrieve records from database
+            dao.loadEmployees();
 
-            // Create departments
-            Department d1 = new Department(1, "Development");
-            Department d2 = new Department(2, "Testing");
-            Department d3 = new Department(3, "Management");
+            // Display using entrySet()
+            dao.displayAllEmployees();
 
-            // Insert departments
-            dao.insertDepartment(d1);
-            dao.insertDepartment(d2);
-            dao.insertDepartment(d3);
+            // Search using get()
+            dao.searchEmployee(103);
 
-            // Create employee objects
-            Employee e1 = new Developer(
-                101, "Ravi", 50000, d1
+            // Check ID using containsKey()
+            dao.checkEmployee(102);
+            dao.checkEmployee(110);
+
+            // Insert employee
+            Employee emp = new Employee(
+                    106, "Meena", "IT", 42000
             );
 
-            Employee e2 = new Tester(
-                102, "Priya", 40000, d2
-            );
+            dao.insertEmployee(emp);
 
-            Employee e3 = new Manager(
-                103, "Arun", 80000, d3
-            );
+            // Update salary in database and HashMap
+            dao.updateSalary(101, 55000);
 
-            // Insert employees
-            dao.insertEmployee(e1);
-            dao.insertEmployee(e2);
-            dao.insertEmployee(e3);
+            // Display employees from IT department
+            dao.displayByDepartment("IT");
 
-            // Display department-wise employees
-            dao.displayEmployeesDepartmentWise();
+            // Remove employee from HashMap
+            dao.removeEmployee(105);
 
-            // Search employee by ID
-            dao.searchEmployee(101);
+            // Display final HashMap
+            dao.displayAllEmployees();
 
-            // Polymorphism: calculate bonuses
-            Employee[] employees = {e1, e2, e3};
-
-            System.out.println("\n===== EMPLOYEE BONUSES =====");
-
-            for (Employee e : employees) {
-
-                System.out.println(
-                    "Employee: " + e.getEmployeeName());
-
-                System.out.println(
-                    "Type: " + e.getEmployeeType());
-
-                System.out.println(
-                    "Bonus: " + e.calculateBonus());
-
-                System.out.println("----------------------");
-            }
-
-            dao.closeConnection();
-
-        } catch (ClassNotFoundException | SQLException e) {
+        } catch (Exception e) {
             e.printStackTrace();
+        } finally {
+            try {
+                if (dao != null) {
+                    dao.closeConnection();
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
     }
 }

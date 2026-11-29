@@ -1,33 +1,28 @@
-public abstract class Employee {
 
+public class Employee {
     private int employeeId;
     private String employeeName;
+    private String department;
     private double salary;
-    private Department department;
 
     public Employee(int employeeId, String employeeName,
-                    double salary, Department department) {
-
+                    String department, double salary) {
         this.employeeId = employeeId;
         this.employeeName = employeeName;
-        this.salary = salary;
         this.department = department;
+        this.salary = salary;
     }
 
     public int getEmployeeId() {
         return employeeId;
     }
 
-    public void setEmployeeId(int employeeId) {
-        this.employeeId = employeeId;
-    }
-
     public String getEmployeeName() {
         return employeeName;
     }
 
-    public void setEmployeeName(String employeeName) {
-        this.employeeName = employeeName;
+    public String getDepartment() {
+        return department;
     }
 
     public double getSalary() {
@@ -38,17 +33,11 @@ public abstract class Employee {
         this.salary = salary;
     }
 
-    public Department getDepartment() {
-        return department;
-    }
-
-    public void setDepartment(Department department) {
-        this.department = department;
-    }
-
-    public abstract double calculateBonus();
-
-    public String getEmployeeType() {
-        return getClass().getSimpleName();
+    public void displayDetails() {
+        System.out.println("Employee ID: " + employeeId);
+        System.out.println("Name: " + employeeName);
+        System.out.println("Department: " + department);
+        System.out.println("Salary: " + salary);
+        System.out.println("---------------------------");
     }
 }
